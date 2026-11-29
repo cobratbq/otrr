@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 
 use std::sync::LazyLock;
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 
 use num_bigint::BigUint;
 use regex::bytes::Regex;
@@ -59,7 +60,7 @@ pub fn parse(data: &[u8]) -> Result<MessageType, OTRError> {
 }
 
 fn parse_encoded_message(data: &[u8]) -> Result<MessageType, OTRError> {
-    let data = base64::decode(data).or(Err(OTRError::ProtocolViolation(
+    let data = STANDARD.decode(data).or(Err(OTRError::ProtocolViolation(
         "Invalid message content: content cannot be decoded from base64.",
     )))?;
     let mut decoder = OTRDecoder::new(&data);
@@ -504,7 +505,7 @@ pub fn serialize_message(msg: &MessageType) -> Vec<u8> {
         MessageType::Encoded(encoded_message) => {
             buffer.extend_from_slice(OTR_ENCODED_PREFIX);
             buffer.extend(
-                base64::encode(OTREncoder::new().write_encodable(encoded_message).to_vec())
+                STANDARD.encode(OTREncoder::new().write_encodable(encoded_message).to_vec())
                     .into_bytes(),
             );
             buffer.extend_from_slice(OTR_ENCODED_SUFFIX);

@@ -649,7 +649,7 @@ pub mod otr4 {
     pub const USAGE_SMP_SECRET: u8 = 0x19;
     pub const USAGE_AUTH: u8 = 0x1A;
 
-    const PREFIX: [u8; 5] = [b'O', b'T', b'R', b'v', b'4'];
+    const PREFIX: [u8; 5] = *b"OTRv4";
 
     /// `Fingerprint` represents the hash of a party's _identity_ and _forging_ keys, and is used as
     /// an identifier.
@@ -1925,6 +1925,7 @@ pub mod dh3072 {
 // TODO check at some moment that it's okay to encode points/scalars to preserve proper constant-time guarantees.
 pub mod constant {
     use num_bigint::BigInt;
+    use subtle::ConstantTimeEq;
 
     use super::{ed448, verify_nonzero, CryptoError};
 
@@ -2043,8 +2044,11 @@ pub mod constant {
     fn compare(data1: &[u8], data2: &[u8], msg: &'static str) -> Result<(), CryptoError> {
         verify_nonzero(data1)?;
         verify_nonzero(data2)?;
-        ring::constant_time::verify_slices_are_equal(data1, data2)
-            .or(Err(CryptoError::VerificationFailure(msg)))
+            if bool::from(data1.ct_eq(data2)) {
+                Ok(())
+            } else {
+                Err(CryptoError::VerificationFailure(msg))
+            }
     }
 }
 

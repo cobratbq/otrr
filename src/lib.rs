@@ -15,6 +15,7 @@
 
 #![deny(unused_must_use)]
 #![warn(clippy::pedantic)]
+#![allow(clippy::assert_is_empty)]
 #![allow(
     dead_code,
     clippy::unnecessary_unwrap,
@@ -169,6 +170,7 @@ pub enum Version {
 
 bitflags! {
     /// `Policy` bit-flags can be set to indicate how OTR should respond to certain events related to messaging and the OTR protocol.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
     pub struct Policy: u32 {
     // ALLOW_V1
     //     Allow version 1 of the OTR protocol to be used (in general this document will not address OTR protocol version 1; see previous protocol documents for these details).

@@ -99,7 +99,7 @@ impl KeyManager {
     }
 
     pub fn register_used_mac_key(&mut self, mac: [u8; 20]) {
-        if !self.used_macs.iter().any(|m| *m == mac) {
+        if !self.used_macs.contains(&mac) {
             self.used_macs.push(mac);
         }
     }

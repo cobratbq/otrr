@@ -203,14 +203,14 @@ impl AKEContext {
                 //  (taken modulo q instead of being truncated (as described in FIPS-186), and not
                 //  hashed again)."
                 let sig_b = dsa_keypair.sign(&m_b);
-                log::trace!("Sig_B: {:?}", &sig_b);
-                log::trace!("M_B: {:?}", &m_b);
+                log::trace!("Sig_B: {sig_b:?}");
+                log::trace!("M_B: {m_b:?}");
                 let x_b = OTREncoder::new()
                     .write_public_key(&pub_b)
                     .write_u32(KEYID_B)
                     .write_encodable(&sig_b)
                     .to_vec();
-                log::trace!("X_B: {:?}", &x_b);
+                log::trace!("X_B: {x_b:?}");
                 let enc_b = secrets.c.encrypt(&[0; 16], &x_b);
                 let mac_enc_b =
                     sha256::hmac160(&secrets.m2, &OTREncoder::new().write_data(&enc_b).to_vec());
@@ -306,7 +306,7 @@ impl AKEContext {
 
                 // Acquire Bob's identity material from the encrypted x_b.
                 let x_b = secrets.c.decrypt(&[0; 16], &msg.signature_encrypted);
-                log::trace!("X_B: {:?}", &x_b);
+                log::trace!("X_B: {x_b:?}");
                 let mut decoder = OTRDecoder::new(&x_b);
                 let pub_b = decoder.read_public_key().or(Err(AKEError::DataProcessing(
                     "Failed to read public key from X_B",
@@ -333,8 +333,8 @@ impl AKEContext {
                         .write_u32(keyid_b)
                         .to_vec(),
                 );
-                log::trace!("Sig_B: {:?}", &sig_m_b);
-                log::trace!("M_B: {:?}", &m_b);
+                log::trace!("Sig_B: {sig_m_b:?}");
+                log::trace!("M_B: {m_b:?}");
                 pub_b
                     .validate(&sig_m_b, &m_b)
                     .map_err(AKEError::CryptographicViolation)?;
