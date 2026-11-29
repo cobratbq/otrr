@@ -304,7 +304,7 @@ impl Session {
             }
             MessageType::Query(versions) => {
                 log::debug!("Processing query message ..");
-                log::trace!("Query-message with versions {:?}", versions);
+                log::trace!("Query-message with versions {versions:?}");
                 if let Some(selected) = select_version(&self.details.policy, &versions) {
                     self.initiate(&selected, INSTANCE_ZERO)?;
                 }
@@ -824,7 +824,7 @@ impl Instance {
                     }
                     Err(error) => {
                         // TODO do all these errors require Error Message response to other party?
-                        log::debug!("Received unexpected error-type: {:?}", &error);
+                        log::debug!("Received unexpected error-type: {error:?}");
                         Err(error)
                     }
                 }
@@ -920,7 +920,7 @@ impl Instance {
                     }
                     Err(error) => {
                         // TODO do all these errors require Error Message response to other party?
-                        log::debug!("Received unexpected error-type: {:?}", &error);
+                        log::debug!("Received unexpected error-type: {error:?}");
                         Err(error)
                     }
                 }

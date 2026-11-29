@@ -162,8 +162,7 @@ impl SMPContext {
             Err(OTRError::CryptographicViolation(error)) => {
                 self.state = SMPState::Expect1;
                 self.status = SMPStatus::Aborted(Vec::from(format!(
-                    "Protocol violation: cryptographic failure: {:?}",
-                    &error
+                    "Protocol violation: cryptographic failure: {error:?}"
                 )));
                 Some(TLV(TLV_TYPE_SMP_ABORT, Vec::new()))
             }

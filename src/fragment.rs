@@ -80,7 +80,8 @@ pub fn parse(content: &[u8]) -> Option<Fragment> {
             .parse::<u16>()
             .unwrap();
         payload = Vec::from(captures.get(6).unwrap().as_bytes());
-    } else if let Some(captures) = (*FRAGMENT_V3_PATTERN).captures(content) {
+    } else {
+        let captures = (*FRAGMENT_V3_PATTERN).captures(content)?;
         version = Version::V3;
         identifier = [0u8; 4];
         sender_bytes =
@@ -96,8 +97,6 @@ pub fn parse(content: &[u8]) -> Option<Fragment> {
             .parse::<u16>()
             .unwrap();
         payload = Vec::from(captures.get(5).unwrap().as_bytes());
-    } else {
-        return None;
     }
     // Note that in the conversion to bytes we assume that a full-size instance tag is present,
     // therefore decodes into 4 bytes of data.
@@ -225,7 +224,7 @@ impl Debug for Fragment {
 
 impl OTREncodable for Fragment {
     fn encode(&self, encoder: &mut crate::encoding::OTREncoder) {
-        log::trace!("Fragment to encode: {:?}", &self);
+        log::trace!("Fragment to encode: {self:?}");
         // ensure that the fragments we send are valid. (used to capture internal logic errors)
         assert_ne!(self.version, Version::None);
         assert!(!matches!(self.version, Version::Unsupported(_)));
@@ -255,7 +254,7 @@ impl OTREncodable for Fragment {
             .write(
                 format!(
                     "{:08x}|{:08x},{:05},{:05},",
-                    &self.sender, &self.receiver, &self.part, &self.total
+                    &self.sender, &self.receiver, self.part, self.total
                 )
                 .as_bytes(),
             )
@@ -661,8 +660,7 @@ mod tests {
 
     #[test]
     fn test_huge_fragment_rejected() {
-        let mut big = Vec::with_capacity(200 * 1024);
-        big.resize(200 * 1024, 0);
+        let mut big = vec![0; 200 * 1024];
         utils::random::fill_secure_bytes(&mut big);
         assert!(!big.is_empty());
         let fragment = Fragment {
@@ -675,8 +673,7 @@ mod tests {
             payload: big,
         };
         assert!(super::verify(&fragment).is_ok());
-        let mut huge = Vec::with_capacity(1024 * 1024);
-        huge.resize(1024 * 1024, 0);
+        let mut huge = vec![0; 1024 * 1024];
         utils::random::fill_secure_bytes(&mut huge);
         assert!(!huge.is_empty());
         let fragment = Fragment {

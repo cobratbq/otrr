@@ -201,7 +201,7 @@ impl ClientProfilePayload {
                         ));
                     }
                 }
-            };
+            }
         }
         log::trace!("validating client profile: validating signature…");
         if owner_tag.is_none()
@@ -247,7 +247,7 @@ impl ClientProfilePayload {
                     | Field::LegacyKey(_) => {
                         encoder.write_encodable(f);
                     }
-                    Field::TransitionalSignature(_) => continue,
+                    Field::TransitionalSignature(_) => {}
                 }
             }
             legacy_key
@@ -327,7 +327,7 @@ impl Field {
                 Ok(Self::TransitionalSignature(decoder.read_dsa_signature()?))
             }
             _ => {
-                log::info!("Unsupported field type: {:?}", typ);
+                log::info!("Unsupported field type: {typ:?}");
                 Err(OTRError::ProtocolViolation(
                     "Unsupported field type encountered.",
                 ))
@@ -403,7 +403,7 @@ impl ForgingKey {
 fn verify_versions(versions: &[Version]) -> Result<(), OTRError> {
     for v in versions {
         match v {
-            Version::V3 | Version::V4 => continue,
+            Version::V3 | Version::V4 => {}
             Version::None | Version::Unsupported(_) => {
                 return Err(OTRError::ProtocolViolation("Illegal version encountered."))
             }
